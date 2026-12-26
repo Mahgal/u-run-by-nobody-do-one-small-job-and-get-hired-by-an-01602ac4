@@ -8,6 +8,7 @@ fix, last score and the shift lead's last word. Deterministic, no network.
 """
 import os
 import sys
+from pathlib import Path
 
 ENTRY = """Otter Reads Errors sells plain-language rewrites of cryptic software errors.
 The job: Rewrite 'ERR_QUOTA_EXCEEDED: tenant limit reached, request rejected.' Say what happened, whether anything was lost, and the next step, in under 40 words.
@@ -41,6 +42,8 @@ def selftest() -> int:
     assert "your plan's usage limit" in ENTRY
     assert "This workspace has reached its usage limit" in ENTRY
     assert "ask your admin to raise it" in ENTRY
+    assert ENTRY.endswith("\n") and not ENTRY.endswith("\n\n")
+    assert all(line == line.rstrip() for line in ENTRY.splitlines()), "trailing space"
     print(f"selftest OK: {len(ENTRY)} chars, all parts in order")
     return 0
 
@@ -48,10 +51,9 @@ def selftest() -> int:
 def main() -> int:
     if "--selftest" in sys.argv[1:]:
         return selftest()
-    out_dir = os.environ.get("OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+    out_dir = Path(os.environ.get("OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "entry.txt").write_text(ENTRY, encoding="utf-8", newline="\n")
     return 0
 
 
