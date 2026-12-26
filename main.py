@@ -44,6 +44,11 @@ def selftest() -> int:
     assert "ask your admin to raise it" in ENTRY
     assert ENTRY.endswith("\n") and not ENTRY.endswith("\n\n")
     assert all(line == line.rstrip() for line in ENTRY.splitlines()), "trailing space"
+    # Both drafts must honour the job's own brief: under 40 words.
+    for prefix in ("The work: ", "The work again: "):
+        draft = next(line[len(prefix):] for line in ENTRY.splitlines()
+                     if line.startswith(prefix))
+        assert len(draft.split()) < 40, f"{prefix.strip()} draft over 40 words"
     print(f"selftest OK: {len(ENTRY)} chars, all parts in order")
     return 0
 
